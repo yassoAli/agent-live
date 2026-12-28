@@ -264,6 +264,7 @@ function norm(t){
   if(!t) return "";
   return String(t)
     .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+    .replace(/[\u060C\u061B\u061F\u066B\u066C\u066D\u06D4]/g," ")
     .replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-0x0660))
     .replace(/[\u06F0-\u06F9]/g,c=>String(c.charCodeAt(0)-0x06F0))
     .replace(/[\u0623\u0625\u0622\u0671]/g,"ا")
@@ -363,6 +364,7 @@ function build(o, intent, source){
   const cancelled = o.s.indexOf("ملغي") > -1;
   const late = o.s.indexOf("متأخر") > -1;
   const swapping = o.s.indexOf("قيد التبديل") > -1;
+  const noEta = (!o.eta || o.eta === "—" || o.eta === "-" || o.eta === "–");
   const head = "الأوردر "+o.n+" ("+o.c+")";
   let text = "", tag = "من الشيت", tone = "ok";
 
@@ -390,12 +392,14 @@ function build(o, intent, source){
     if(cancelled) text = head+" ملغي، فمفيش ميعاد توصيل.";
     else if(done) text = head+"، المنتج: "+o.i+". "+o.eta+".";
     else if(late) { text = head+" متأخر عن الميعاد: "+o.eta+".\nحالته دلوقتي: "+o.s+". فريق الشحن بيتابعه."; tone = "warn"; tag = "متأخر"; }
+    else if(noEta){ text = head+"، "+o.s+".\nميعاد التسليم لسه ما اتحددش، وفريق المتجر بيأكده ويبعتهولك."; tone = "warn"; tag = "الميعاد لسه"; }
     else text = head+"، المتوقع يوصل "+o.eta+".\nحالته دلوقتي: "+o.s+"، والدفع: "+o.pay+".";
   }
   else {
     if(cancelled) text = head+" ملغي. ومفيش مبالغ مستحقة عليه.";
     else if(done)  text = head+"، "+o.s+". المنتج: "+o.i+". الدفع: "+o.pay+".";
     else if(late)  { text = head+"، متأخر عن الميعاد: "+o.eta+".\nفريق الشحن بيتابعه، والدفع: "+o.pay+"."; tone = "warn"; tag = "متأخر"; }
+    else if(noEta){ text = head+"، "+o.s+".\nميعاد التسليم لسه ما اتحددش، والدفع: "+o.pay+"."; }
     else text = head+"، "+o.s+".\nالمتوقع يوصل "+o.eta+"، والدفع: "+o.pay+".";
   }
   return {text:text, tag:source, tone:tone, order:o.n};
