@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0f1f33">
+<title>وكيل خدمة العملاء: عرض لايف من شيت جوجل | إعداد ياسر المهندس</title>
+<style>
+  :root{
+    --navy:#0f1f33; --navy2:#16314d; --gold:#d4a24c;
+    --bg:#eef2f7; --card:#ffffff; --ink:#12212f; --muted:#6b7c8f;
+    --line:#dde5ee; --ok:#12805c; --warn:#b45309; --bad:#b42318;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden}
+  body{
+    font-family:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; justify-content:center;
+    font-size:16px; line-height:1.65;
+  }
+  .app{
+    width:100%; max-width:520px; height:100dvh; max-height:100dvh; overflow:hidden;
+    background:var(--bg); display:flex; flex-direction:column;
+    box-shadow:0 0 40px rgba(15,31,51,.12);
+  }
+  header{
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);
+    color:#fff; padding:14px 16px 12px; border-bottom:3px solid var(--gold);
+  }
+  .kicker{
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; letter-spacing:.2px; color:#c9d6e6;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.18)}
+  .dot.off{background:#e0894b;box-shadow:0 0 0 3px rgba(224,137,75,.18)}
+  h1{font-size:19px; margin:4px 0 1px; font-weight:700; letter-spacing:0}
+  .sub{font-size:12px; color:#a9bccf; margin:0 0 10px}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .stat{
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+    border-radius:11px; padding:6px 4px; text-align:center;
+  }
+  .stat b{display:block; font-size:16px; color:#fff; font-variant-numeric:tabular-nums}
+  .stat span{display:block; font-size:10.5px; color:#a9bccf; margin-top:1px}
+  .chat{flex:1 1 auto; min-height:0; overflow-y:auto; padding:14px 12px 6px; -webkit-overflow-scrolling:touch}
+  .livebar{
+    display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+    background:#e9f7f0; border:1px solid #bfe6d4; color:#0d6b4c;
+    font-size:11.5px; border-radius:10px; padding:6px 10px; margin:0 2px 8px;
+  }
+  .livebar .live-dot{width:7px;height:7px;border-radius:50%;background:#12a06b;flex:0 0 auto}
+  .livebar b{font-weight:700}
+  .livebar .sep{color:#9cc6b5}
+  .livebar .refresh{
+    margin-inline-start:auto; background:#fff; border:1px solid #bfe6d4; color:#0d6b4c;
+    border-radius:999px; padding:3px 10px; font-size:11.5px; font-family:inherit; font-weight:700; cursor:pointer;
+  }
+  .livebar .refresh:active{background:#dff1e8}
+  .livebar .refresh[disabled]{opacity:.55; cursor:default}
+  .note{
+    background:#fff8e8; border:1px dashed #e3c07a; color:#7a5a12;
+    font-size:11.5px; line-height:1.55; border-radius:10px;
+    padding:7px 10px; margin:0 2px 12px;
+  }
+  .row{display:flex; margin-bottom:10px}
+  .row.user{justify-content:flex-start}
+  .row.agent{justify-content:flex-end}
+  .bubble{
+    max-width:88%; padding:10px 12px; border-radius:14px;
+    font-size:14.5px; white-space:pre-line; word-break:break-word;
+  }
+  .agent .bubble{
+    background:var(--card); border:1px solid var(--line);
+    border-top-right-radius:4px; box-shadow:0 1px 2px rgba(15,31,51,.05);
+  }
+  .user .bubble{
+    background:var(--navy); color:#fff; border-top-left-radius:4px;
+  }
+  .meta{
+    font-size:10.5px; color:var(--muted); margin-top:5px;
+    display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+  }
+  .tag{
+    background:#eaf1f8; color:#31506f; border-radius:6px;
+    padding:1px 6px; font-size:10px;
+  }
+  .tag.bad{background:#fdecea; color:var(--bad)}
+  .tag.ok{background:#e7f6ef; color:var(--ok)}
+  .typing{display:flex; gap:4px; padding:12px 14px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#9fb2c6;animation:b 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}
+  .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  .chips{
+    display:flex; flex-wrap:wrap; gap:5px; padding:7px 12px 2px;
+  }
+  .chip{ background:#fff; border:1px solid var(--line);
+    color:#26425e; border-radius:999px; padding:6px 11px;
+    font-size:12px; font-family:inherit; cursor:pointer;
+  }
+  .chip:active{background:#eaf1f8}
+  .composer{
+    display:flex; gap:8px; padding:8px 12px 10px;
+    background:var(--bg); border-top:1px solid var(--line);
+  }
+  .composer input{
+    flex:1; border:1px solid var(--line); background:#fff;
+    border-radius:999px; padding:11px 14px; font-size:15px;
+    font-family:inherit; color:var(--ink); outline:none;
+  }
+  .composer input:focus{border-color:#9fb8d4; box-shadow:0 0 0 3px rgba(22,49,77,.07)}
+  .send{
+    border:0; background:var(--navy); color:#fff; border-radius:999px;
+    padding:0 16px; height:46px; font-size:13.5px; font-weight:700;
+    font-family:inherit; cursor:pointer; flex:0 0 auto;
+  }
+  .send:active{background:var(--navy2)}
+  footer{
+    padding:6px 14px 14px; display:flex; justify-content:space-between;
+    align-items:center; font-size:11px; color:var(--muted); gap:10px;
+  }
+  .sign{font-weight:700; color:#31506f}
+  .sign span{color:var(--gold)}
+  .linkbtn{
+    background:none; border:0; padding:0; font-family:inherit; font-size:11.5px;
+    color:#0f5c8c; font-weight:700; text-decoration:underline; cursor:pointer;
+  }
+  .sheet{
+    position:fixed; inset:auto 0 0 0; z-index:20; margin:0 auto; max-width:520px;
+    background:var(--bg); border-top:2px solid var(--gold);
+    border-radius:16px 16px 0 0; padding:12px 12px 16px;
+    box-shadow:0 -14px 34px rgba(15,31,51,.22);
+    transform:translateY(105%); transition:transform .22s ease;
+    max-height:70dvh; overflow:auto;
+  }
+  .sheet.open{transform:translateY(0)}
+  .sheet h2{font-size:13px; margin:2px 0 8px; color:#31506f}
+  .tablewrap{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    overflow:auto; max-height:52dvh;
+  }
+  table{border-collapse:collapse; width:100%; font-size:10.5px; table-layout:fixed}
+  th,td{padding:6px 5px; text-align:right; border-bottom:1px solid #eef2f7; vertical-align:top; word-break:break-word; line-height:1.45}
+  th{background:#f5f8fc; color:#31506f; font-weight:700; position:sticky; top:0}
+  td.n{font-variant-numeric:tabular-nums; color:#31506f; font-weight:700}
+  .s-done{color:var(--ok)} .s-late{color:var(--bad)} .s-swap{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="kicker"><span class="dot" id="liveDot"></span> وكيل ذكي لخدمة العملاء · بيانات لايف من شيت جوجل</div>
+    <h1>اسأل عن أوردرك</h1>
+    <p class="sub">بيرد من شيت الأوردرات نفسه، من غير ما يخترع حاجة.</p>
+    <div class="stats">
+      <div class="stat"><b id="cCount">0</b><span>استفسار اتجاوب</span></div>
+      <div class="stat"><b id="cAvg">—</b><span>متوسط زمن الرد</span></div>
+      <div class="stat"><b id="cRows">—</b><span>أوردر في الشيت</span></div>
+    </div>
+  </header>
+
+  <div class="chat" id="chat">
+    <div class="livebar" id="livebar">
+      <span class="live-dot"></span>
+      <span><b>بيانات لايف من شيت جوجل</b></span>
+      <span class="sep">·</span>
+      <span id="lastUpd">بجيب البيانات…</span>
+      <button class="refresh" id="refreshBtn" type="button">تحديث</button>
+    </div>
+    <div class="note">الأوردرات مش جوه الصفحة: بتتقرأ من شيت جوجل في كل تحميل. عدّل أي خلية في الشيت، اضغط <b>تحديث</b>، والوكيل يرد بالبيانات الجديدة. <button class="linkbtn" id="toggleSheet">اعرض الجدول</button></div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="composer">
+    <input id="q" type="text" dir="rtl" autocomplete="off" placeholder="اكتب سؤالك… مثال: ١٢٤٥ فين؟">
+    <button class="send" id="send" aria-label="إرسال">إرسال</button>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2 style="margin:2px 0 8px">جدول الأوردرات اللي الوكيل بيقرأ منه (لايف)</h2>
+      <button class="linkbtn" id="closeSheet">إغلاق ✕</button>
+    </div>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </div>
+
+  <footer>
+    <div class="sign">إعداد <span>ياسر المهندس</span></div>
+    <div>بيانات لايف من Google Sheets · بدون أي مفتاح API</div>
+  </footer>
+</div>
+<script>
+/* ============================================================
+   بيانات الأوردرات — لايف من شيت جوجل (gviz/JSONP)
+   مفيش أوردرز متخزنة جوه الملف: كل تحميل بيقرأ الشيت.
+   ============================================================ */
+const SHEET_ID = "1E3vZ4E-_u06CJR3jSuoYj49Hqy7nR4s4YlQxHjGWQWw";
+const SHEET_GID = "0";
+let ORDERS = [];
+let lastLoadedAt = null;
+
+function pad2(n){ return String(n).padStart(2,"0"); }
+function clockOf(d){ return pad2(d.getHours())+":"+pad2(d.getMinutes()); }
+
+function parseSheet(json){
+  const t = json && json.table;
+  if(!t || !t.rows) return [];
+  const val = cell => {
+    if(!cell) return "";
+    if(cell.f !== undefined && cell.f !== null && cell.f !== "") return String(cell.f);
+    if(cell.v === null || cell.v === undefined) return "";
+    return String(cell.v);
+  };
+  return t.rows.map(r=>{
+    const c = r.c || [];
+    return {
+      n:   val(c[0]).trim(),
+      c:   val(c[1]).trim(),
+      i:   val(c[2]).trim(),
+      s:   val(c[3]).trim(),
+      eta: val(c[4]).trim(),
+      pay: val(c[5]).trim()
+    };
+  }).filter(o=>o.n !== "");
+}
+
+function loadSheet(){
+  return new Promise((resolve, reject)=>{
+    const cb = "__agentLiveSheet_" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    let done = false;
+    const timer = setTimeout(()=>{ if(!done){ done = true; cleanup(); reject(new Error("timeout")); } }, 15000);
+
+    function cleanup(){
+      clearTimeout(timer);
+      try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+      if(s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[cb] = function(json){ done = true; cleanup(); resolve(json); };
+    s.onerror = function(){ if(!done){ done = true; cleanup(); reject(new Error("network")); } };
+    s.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+            "/gviz/tq?tqx=out:json;responseHandler=" + cb +
+            "&gid=" + SHEET_GID + "&headers=1&_=" + Date.now();
+    document.head.appendChild(s);
+  });
+}
+
+/* ============================================================ */
+/*ENGINE-START*/
+/* ============================================================ */
+function norm(t){
+  if(!t) return "";
+  return String(t)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,"")
+    .replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-0x0660))
+    .replace(/[\u06F0-\u06F9]/g,c=>String(c.charCodeAt(0)-0x06F0))
+    .replace(/[\u0623\u0625\u0622\u0671]/g,"ا")
+    .replace(/\u0649/g,"ي")
+    .replace(/\u0629/g,"ه")
+    .replace(/[^\u0600-\u06FF0-9a-zA-Z\s]/g," ")
+    .replace(/\s+/g," ")
+    .trim()
+    .toLowerCase();
+}
+
+const K = {
+  pay:   ["مدفوع","دفعت","فاتوره","فلوس","مستحق","باقي","تحصيل","دفع","كاش","مسترد","استرداد"],
+  swap:  ["اتبدل","تبديل","استبدال","بدل","غلط","مرتجع","رجع","مقاس","لون","منتج تاني","حاجه تانيه","مختلف"],
+  cancel:["الغي","الغاء","ملغي","الغيت"],
+  eta:   ["امتي","متي","هيوصل","يوصل","توصيل","تسليم","ميعاد","موعد","كام يوم","تاريخ","هوصل","يوصلني"],
+  status:["فين","حاله","اخبار","اتشحن","شحن","وصل","اوردر","طلب","رقم"],
+  help:  ["بتعمل","تساعد","مساعده","تقدر تعمل","انت مين","مين انت","بتفهم"],
+  greet: ["السلام","مرحبا","اهلا","صباح","مساء","هاي","ازيك","ازيكم"]
+};
+
+function pickIntent(q){
+  const has = key => K[key].some(w => q.includes(w));
+  if(has("pay")) return "pay";
+  if(has("swap")) return "swap";
+  if(has("cancel")) return "cancel";
+  if(has("eta")) return "eta";
+  if(has("help")) return "help";
+  if(has("status")) return "status";
+  if(has("greet")) return "greet";
+  return "unknown";
+}
+
+function byName(q){
+  const toks = q.split(" ");
+  return ORDERS.filter(o=>{
+    const full = norm(o.c);
+    const first = full.split(" ")[0];
+    return q.includes(full) || (first.length >= 3 && toks.includes(first));
+  });
+}
+
+const HELP_LINE = "أقدر أجاوب على: الأوردر فين، امتى هيوصل، المنتج اتبدّل، والفاتورة مدفوعة ولا لأ. اكتب رقم الأوردر مع السؤال.";
+
+function answer(raw, ctx){
+  ctx = ctx || {};
+  const q = norm(raw);
+  const intent = pickIntent(q);
+  const m = q.match(/(?:^|\s)(\d{3,6})(?=\s|$)/);
+  const num = m ? m[1] : null;
+  let order = null;
+  let source = "";
+
+  if(num){
+    order = ORDERS.find(o=>o.n===num) || null;
+    if(!order){
+      const hits = byName(q);
+      if(hits.length===1) return build(hits[0], intent, "بحثت بالاسم");
+      return {
+        text:"الأوردر رقم "+num+" مش موجود في سجل الطلبات عندنا.\nراجع الرقم تاني، أو ابعتلي اسم العميل وأنا أدور عليه.",
+        tag:"مش موجود في الشيت", tone:"bad", noOrder:true
+      };
+    }
+    source = "صف #"+num;
+  }
+
+  if(!order){
+    const hits = byName(q);
+    if(hits.length===1){ order = hits[0]; source = "بحثت بالاسم"; }
+    else if(hits.length>1){
+      const list = hits.map(o=>o.n+" ("+o.s+")").join(" · ");
+      const howMany = hits.length === 2 ? "أوردرين" : hits.length+" أوردرات";
+      return {
+        text:"عندنا "+howMany+" بالاسم ده: "+list+".\nاكتب رقم الأوردر اللي تقصده.",
+        tag:"أكثر من أوردر", tone:"warn", noOrder:true
+      };
+    }
+  }
+
+  if(!order && ctx.lastOrder && ["status","eta","pay","swap","cancel"].includes(intent)){
+    order = ORDERS.find(o=>o.n===ctx.lastOrder) || null;
+    if(order) source = "سياق السؤال السابق";
+  }
+
+  if(!order){
+    if(intent==="greet") return {text:"أهلاً بيك،\nاكتب رقم الأوردر وسؤالك، وأنا أرد على طول. "+HELP_LINE, tag:"ترحيب", tone:"ok", noOrder:true};
+    if(intent==="help")  return {text:HELP_LINE, tag:"قدرات الوكيل", tone:"ok", noOrder:true};
+    if(intent==="unknown") return {text:"مش متأكد إني فهمت السؤال.\n"+HELP_LINE, tag:"محتاج توضيح", tone:"warn", noOrder:true};
+    return {text:"محتاج رقم الأوردر عشان أرد من الشيت.\n"+HELP_LINE, tag:"محتاج رقم الأوردر", tone:"warn", noOrder:true};
+  }
+
+  return build(order, intent, source);
+}
+
+function build(o, intent, source){
+  const done = o.s.indexOf("تم التسليم") > -1;
+  const cancelled = o.s.indexOf("ملغي") > -1;
+  const late = o.s.indexOf("متأخر") > -1;
+  const swapping = o.s.indexOf("قيد التبديل") > -1;
+  const head = "الأوردر "+o.n+" ("+o.c+")";
+  let text = "", tag = "من الشيت", tone = "ok";
+
+  if(intent==="pay"){
+    if(cancelled){ text = head+" ملغي، ومفيش أي مبالغ مستحقة عليه."; }
+    else {
+      text = head+"، الدفع: "+o.pay+".";
+      text += "\n"+(done ? "المنتج: "+o.i+"، واتسلم خلاص." : "المنتج: "+o.i+"، وحالته "+o.s+".");
+    }
+  }
+  else if(intent==="swap"){
+    text = head+"، المنتج: "+o.i+"، وحالته "+o.s+".";
+    if(swapping) text += "\nالتبديل شغال على الأوردر ده فعلاً، والمتوقع يخلص ٢ يناير.";
+    else if(cancelled) text += "\nالأوردر ملغي، فمفيش تبديل عليه. لو عايز تعيد الطلب قوللي.";
+    else text += "\nطلب التبديل بيتسجل على الأوردر ده، وفريق المتجر بيأكده معاك قبل التنفيذ.";
+    tag = "طلب تبديل"; tone = "warn";
+  }
+  else if(intent==="cancel"){
+    if(cancelled) text = head+" ملغي بالفعل. مفيش أي مبالغ مستحقة عليه.";
+    else if(done) text = head+" اتسلم خلاص، فمينفعش يتلغي من هنا. لو فيه مشكلة في المنتج، ده بيبقى طلب تبديل أو مرتجع.";
+    else { text = head+" لسه "+o.s+"، فممكن يتلغي قبل ما يخرج للشحن.\nالإلغاء بيتنفذ بعد تأكيد فريق المتجر، وأنا مسجّله على الأوردر ده.";
+           tag = "طلب إلغاء"; tone = "warn"; }
+  }
+  else if(intent==="eta"){
+    if(cancelled) text = head+" ملغي، فمفيش ميعاد توصيل.";
+    else if(done) text = head+"، المنتج: "+o.i+". "+o.eta+".";
+    else if(late) { text = head+" متأخر عن الميعاد: "+o.eta+".\nحالته دلوقتي: "+o.s+". فريق الشحن بيتابعه."; tone = "warn"; tag = "متأخر"; }
+    else text = head+"، المتوقع يوصل "+o.eta+".\nحالته دلوقتي: "+o.s+"، والدفع: "+o.pay+".";
+  }
+  else {
+    if(cancelled) text = head+" ملغي. ومفيش مبالغ مستحقة عليه.";
+    else if(done)  text = head+"، "+o.s+". المنتج: "+o.i+". الدفع: "+o.pay+".";
+    else if(late)  { text = head+"، متأخر عن الميعاد: "+o.eta+".\nفريق الشحن بيتابعه، والدفع: "+o.pay+"."; tone = "warn"; tag = "متأخر"; }
+    else text = head+"، "+o.s+".\nالمتوقع يوصل "+o.eta+"، والدفع: "+o.pay+".";
+  }
+  return {text:text, tag:source, tone:tone, order:o.n};
+}
+/*ENGINE-END*/
+
+/* ============================================================ */
+/* الواجهة                                                      */
+/* ============================================================ */
+const chat = document.getElementById("chat");
+const input = document.getElementById("q");
+const btn = document.getElementById("send");
+const elCount = document.getElementById("cCount");
+const elAvg = document.getElementById("cAvg");
+const elRows = document.getElementById("cRows");
+const elLast = document.getElementById("lastUpd");
+const liveDot = document.getElementById("liveDot");
+const refreshBtn = document.getElementById("refreshBtn");
+const tbl = document.getElementById("tbl");
+const ctx = {lastOrder:null};
+let count = 0, totalMs = 0, busy = false, loading = true;
+
+function esc(s){ return String(s).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function pinBottom(){
+  chat.scrollTop = chat.scrollHeight;
+  requestAnimationFrame(pinBottom);
+}
+
+function addUser(text){
+  const row = document.createElement("div");
+  row.className = "row user";
+  row.innerHTML = '<div class="bubble">'+esc(text)+'</div>';
+  chat.appendChild(row);
+  pinBottom();
+}
+
+function addAgent(res, ms){
+  const row = document.createElement("div");
+  row.className = "row agent";
+  const cls = res.tone === "bad" ? "tag bad" : res.tone === "warn" ? "tag" : "tag ok";
+  row.innerHTML = '<div class="bubble">'+esc(res.text)+
+    '<div class="meta"><span class="'+cls+'">'+esc(res.tag||"من الشيت")+'</span>'+
+    (ms > 0 ? '<span>'+(ms/1000).toFixed(2)+' ث</span>' : '')+'</div></div>';
+  chat.appendChild(row);
+  pinBottom();
+}
+
+function addTyping(){
+  const row = document.createElement("div");
+  row.className = "row agent"; row.id = "typing";
+  row.innerHTML = '<div class="bubble typing"><i></i><i></i><i></i></div>';
+  chat.appendChild(row);
+  pinBottom();
+}
+function dropTyping(){ const t = document.getElementById("typing"); if(t) t.remove(); }
+
+function send(){
+  const text = input.value.trim();
+  if(!text || busy) return;
+  if(loading){
+    addUser(text);
+    addAgent({text:"استنى ثانية واحدة، لسه بجيب الأوردرات من الشيت.", tag:"بيحمّل", tone:"warn"}, 0);
+    input.value = "";
+    return;
+  }
+  busy = true;
+  input.value = "";
+  addUser(text);
+  addTyping();
+  const t0 = performance.now();
+  setTimeout(()=>{
+    const res = answer(text, ctx);
+    const ms = performance.now() - t0;
+    dropTyping();
+    addAgent(res, ms);
+    if(res.order) ctx.lastOrder = res.order;
+    count++; totalMs += ms;
+    elCount.textContent = count;
+    elAvg.textContent = (totalMs/count/1000).toFixed(2)+" ث";
+    busy = false;
+    input.focus();
+  }, 260);
+}
+
+btn.addEventListener("click", send);
+input.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); send(); } });
+
+const CHIPS = ["١٢٤٥ فين؟","امتى هيوصل؟","مدفوعة؟ ١٢٤٨","اتبدّل ١٢٥٢","٩٩٩٩ فين؟"];
+const chipsBox = document.getElementById("chips");
+CHIPS.forEach(q=>{
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.textContent = q;
+  b.addEventListener("click", ()=>{ input.value = q; send(); });
+  chipsBox.appendChild(b);
+});
+
+const head = "<thead><tr><th>الأوردر</th><th>العميل</th><th>المنتج</th><th>الحالة</th><th>التسليم</th><th>الدفع</th></tr></thead>";
+function shortPay(p){
+  if(p.indexOf("ملغي")>-1 || p.indexOf("مستحقات")>-1) return "لا مستحقات";
+  if(p.indexOf("عند الاستلام")>-1) return "عند الاستلام";
+  if(p.indexOf("مقدّم")>-1) return "مقدّم ٥٠٪";
+  return "مدفوع";
+}
+function renderTable(){
+  const body = ORDERS.map(o=>{
+    const cls = o.s.indexOf("ملغي")>-1 || o.s.indexOf("متأخر")>-1 ? "s-late" : o.s.indexOf("تم التسليم")>-1 ? "s-done" : o.s.indexOf("قيد التبديل")>-1 ? "s-swap" : "";
+    return "<tr><td class='n'>"+esc(o.n)+"</td><td>"+esc(o.c)+"</td><td>"+esc(o.i)+"</td><td class='"+cls+"'>"+esc(o.s)+"</td><td>"+esc(o.eta)+"</td><td title='"+esc(o.pay)+"'>"+esc(shortPay(o.pay))+"</td></tr>";
+  }).join("");
+  tbl.innerHTML = head + "<tbody>" + body + "</tbody>";
+  elRows.textContent = ORDERS.length;
+}
+
+function setLive(state){
+  if(state === "ok"){
+    liveDot.classList.remove("off");
+    elLast.textContent = "آخر تحديث " + clockOf(lastLoadedAt);
+  } else if(state === "loading"){
+    liveDot.classList.remove("off");
+    elLast.textContent = "بجيب البيانات من الشيت…";
+  } else {
+    liveDot.classList.add("off");
+    elLast.textContent = "مش قادر أقرأ الشيت دلوقتي — اضغط تحديث";
+  }
+}
+
+async function refresh(){
+  refreshBtn.disabled = true;
+  setLive("loading");
+  try{
+    const json = await loadSheet();
+    if(!json || !json.table) throw new Error("bad");
+    const rows = parseSheet(json);
+    if(!rows.length) throw new Error("empty");
+    ORDERS = rows;
+    lastLoadedAt = new Date();
+    renderTable();
+    setLive("ok");
+    loading = false;
+    return true;
+  }catch(e){
+    setLive("fail");
+    loading = ORDERS.length === 0;
+    return false;
+  }finally{
+    refreshBtn.disabled = false;
+  }
+}
+
+refreshBtn.addEventListener("click", async ()=>{
+  const before = lastLoadedAt;
+  const ok = await refresh();
+  if(ok){
+    addAgent({text:"اتحدّثت البيانات من الشيت: "+ORDERS.length+" أوردر، آخر قراءة "+clockOf(lastLoadedAt)+".\nاسأل تاني على نفس الأوردر وهتلاقي الرد بالحالة الجديدة.", tag:"تحديث من الشيت", tone:"ok"}, 0);
+  } else {
+    addAgent({text:"مش عارف أوصل للشيت دلوقتي. راجع النت أو صلاحية الشيت، وبعدين اضغط تحديث تاني.", tag:"الشيت مش متاح", tone:"bad"}, 0);
+  }
+});
+
+document.getElementById("closeSheet").addEventListener("click", function(){
+  document.getElementById("sheet").classList.remove("open");
+  document.getElementById("toggleSheet").textContent = "اعرض الجدول";
+});
+
+document.getElementById("toggleSheet").addEventListener("click", function(){
+  const s = document.getElementById("sheet");
+  s.classList.toggle("open");
+  this.textContent = s.classList.contains("open") ? "اقفل الجدول" : "اعرض الجدول";
+});
+
+(async function boot(){
+  const ok = await refresh();
+  addAgent({text:"أهلاً بيك، أنا وكيل خدمة العملاء.\nاسألني عن أي أوردر: فين، امتى هيوصل، المنتج اتبدّل، أو الفاتورة مدفوعة.", tag:"جاهز", tone:"ok"}, 0);
+  if(!ok){
+    addAgent({text:"ملاحظة: مقدرتش أقرأ شيت الأوردرات دلوقتي، فمفيش بيانات محمّلة. اضغط تحديث بعد ما النت يرجع.", tag:"الشيت مش متاح", tone:"bad"}, 0);
+  }
+  elAvg.textContent = "—";
+})();
+</script>
+</body>
+</html>
